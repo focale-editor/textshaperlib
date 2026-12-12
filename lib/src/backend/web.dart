@@ -52,20 +52,22 @@ String shape(Uint8List font, String text, double size, int face, int start, int 
   final _Module module = _ready;
   final List<int> allocations = [];
 
-  /// Copies a terminated input into caller-owned linear memory.
+  /// Copies bytes directly into linear memory, including any string terminator.
+  ///
+  /// The font is length-delimited. Padding it in Dart would allocate another
+  /// full-size buffer for every shape call.
   int copy(Uint8List bytes) {
-    final int pointer = module.allocate(bytes.length + 1);
+    final int pointer = module.allocate(bytes.length);
     if (pointer == 0) {
       throw const TextShapingException('limits');
     }
     allocations.add(pointer);
-    final Uint8List payload = Uint8List(bytes.length + 1)..setRange(0, bytes.length, bytes);
-    module.heap.set(payload.toJS, pointer);
+    module.heap.set(bytes.toJS, pointer);
     return pointer;
   }
 
   /// Encodes an ASCII/UTF-8 option for the shared bridge.
-  int string(String value) => copy(utf8.encode(value));
+  int string(String value) => copy(utf8.encode('$value\u0000'));
   try {
     final Uint16List characters = Uint16List.fromList([...text.codeUnits, 0]);
     final int fontPointer = copy(font);

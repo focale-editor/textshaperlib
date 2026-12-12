@@ -4,6 +4,6 @@
   "emscripten": "4.0.15",
   "artifacts": {
     "textshaperlib.mjs": "6caf81c1f22d609e2d95e3a19e4d785a52979a16c6ac7880e64a13c1f69b64d7",
-    "textshaperlib.wasm": "278e3ad126b267b36df5b19994f9ca69773fa6020f390e131e596f394573487d"
+    "textshaperlib.wasm": "ac549e898dd9b421a04c7b3b4498426261ca58c79923681115f01a57d2487090"
   }
 }

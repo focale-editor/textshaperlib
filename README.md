@@ -137,9 +137,10 @@ HarfBuzz handles TrueType, CFF and CFF2. Package acceptance uses original CFF
 fixtures; Focale's separate application suite covers variable TrueType Inter.
 This does not establish acceptance for every font or platform.
 
-Inputs and output sizes are bounded. Invalid shaping options throw
-`ArgumentError`; bounds, invalid font programs and backend failures use
-`TextShapingException`. See [docs/shaping.md](docs/shaping.md) for limits and
+The input font buffer can contain up to 64 MiB (`TextShaperLib.maximumFontBytes`).
+Serialized shaping results have a separate 16 MiB limit. Invalid shaping options
+throw `ArgumentError`. Input limits, invalid font programs and backend failures
+use `TextShapingException`. See [docs/shaping.md](docs/shaping.md) for limits and
 coordinate details.
 
 ## Performance

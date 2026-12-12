@@ -18,6 +18,7 @@
 #endif
 
 namespace {
+constexpr size_t maximum_font_bytes = 64 * 1024 * 1024;
 constexpr size_t maximum_output = 16 * 1024 * 1024;
 constexpr size_t maximum_commands = 262144;
 
@@ -97,7 +98,7 @@ TS_EXPORT char* textshaper_shape(const char* bytes, unsigned byte_count,
     unsigned start, unsigned end, double size, const char* features,
     const char* variations, const char* direction, const char* script,
     const char* language, int draw) {
-  if (!bytes || byte_count == 0 || byte_count > 16 * 1024 * 1024 || !text ||
+  if (!bytes || byte_count == 0 || byte_count > maximum_font_bytes || !text ||
       text_length > 65536 || start > end || end > text_length ||
       !std::isfinite(size) || size <= 0 || size > 10000)
     return copy_result("{\"error\":\"limits\"}");

@@ -29,6 +29,20 @@ void main() {
     final ShapedText supplementary = TextShaperLib.shape(font: fallback, text: 'O\u{10400}O', start: 1, end: 3, fontSize: 40);
     expect(supplementary.glyphs.single.cluster, 1);
   });
+  test('the native and browser bridges accept 64 MiB and reject one byte more', () {
+    const int limit = 64 * 1024 * 1024;
+    expect(TextShaperLib.maximumFontBytes, limit);
+    // Padding after the fixture leaves its original SFNT table offsets intact.
+    final Uint8List padded = Uint8List(limit + 1)..setRange(0, font.length, font);
+    final ShapedText expected = TextShaperLib.shape(font: font, text: 'Ofi', fontSize: 24);
+    final ShapedText actual = TextShaperLib.shape(font: Uint8List.sublistView(padded, 0, limit), text: 'Ofi', fontSize: 24);
+    expect(actual.glyphs.map((glyph) => glyph.id), expected.glyphs.map((glyph) => glyph.id));
+    expect(actual.glyphs.first.outline, expected.glyphs.first.outline);
+    expect(
+      () => TextShaperLib.shape(font: padded, text: 'O', fontSize: 24),
+      throwsA(isA<TextShapingException>().having((error) => error.code, 'code', 'limits')),
+    );
+  });
   test('missing glyphs, invalid programs and bounded inputs are explicit', () {
     expect(TextShaperLib.shape(font: font, text: 'α', fontSize: 20).glyphs.single.id, 0);
     expect(() => TextShaperLib.shape(font: Uint8List(12), text: 'O', fontSize: 20), throwsA(isA<TextShapingException>()));

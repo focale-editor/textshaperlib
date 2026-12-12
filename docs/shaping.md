@@ -27,8 +27,10 @@ Inter font; this does not establish acceptance for every font format or platform
 
 ## Bounds and failures
 
-The bridge bounds font bytes (16 MiB), UTF-16 input (65,536 code units), output
-glyphs (131,072), outline commands (262,144) and serialized output (16 MiB).
+Both backends accept up to 64 MiB of font data per call, including any other
+faces in a supplied collection. Extracting a single face first can save memory.
+The bridge separately limits UTF-16 input to 65,536 code units, output to
+131,072 glyphs and 262,144 outline commands, and serialized output to 16 MiB.
 Font size must be finite, positive and at most 10,000 pixels. Feature and
 variation maps accept up to 128 entries each.
 

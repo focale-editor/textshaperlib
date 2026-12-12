@@ -9,6 +9,12 @@ import 'package:textshaperlib/src/text_shaping_exception.dart';
 /// Layout, bidirectional itemization, font fallback and painting belong to the
 /// caller. Shape each directional font run with the complete source as context.
 abstract final class TextShaperLib {
+  /// Largest font buffer accepted by both backends, including collection data.
+  ///
+  /// The 64 MiB input budget allows large CJK faces. The separate limit on
+  /// serialized glyph output remains 16 MiB per shaping call.
+  static const int maximumFontBytes = 64 * 1024 * 1024;
+
   /// Loads the browser module; native code assets are ready automatically.
   static Future<void> initialize({String? assetBaseUrl}) => backend.initialize(assetBaseUrl: assetBaseUrl);
 
@@ -42,7 +48,7 @@ abstract final class TextShaperLib {
   }) {
     final int limit = end ?? text.length;
     if (font.isEmpty ||
-        font.length > 16 * 1024 * 1024 ||
+        font.length > maximumFontBytes ||
         text.length > 65536 ||
         !fontSize.isFinite ||
         fontSize <= 0 ||
