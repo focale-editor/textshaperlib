@@ -1,5 +1,10 @@
 # 📰 TextShaperLib changelog
 
+## v0.1.2
+Released on December 12, 2026.
+
+* **FEAT**: Raised the font input limit to 64 MiB on native and web targets. ([#e5dad26](https://github.com/focale-editor/textshaperlib/commit/e5dad26))
+
 ## v0.1.1
 Released on November 2, 2026.
 
