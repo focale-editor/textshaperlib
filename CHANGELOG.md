@@ -1,5 +1,10 @@
 # 📰 TextShaperLib changelog
 
+## v0.1.3
+Released on December 25, 2026.
+
+* **REFACTOR**: Switched HarfBuzz and WebAssembly checksums to hashlib. ([#5887a4b](https://github.com/focale-editor/textshaperlib/commit/5887a4b))
+
 ## v0.1.2
 Released on December 12, 2026.
 
