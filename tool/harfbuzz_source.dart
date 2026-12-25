@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
+import 'package:hashlib/hashlib.dart' show sha256;
 import 'package:zcodec/zcodec.dart';
 
 /// Upstream release shared by the native and WebAssembly engines.
@@ -39,7 +39,7 @@ Future<Directory> installHarfBuzz(Directory destination) async {
       client.close(force: true);
     }
     final Uint8List compressed = bytes.takeBytes();
-    if (sha256.convert(compressed).toString() != harfBuzzSha256) {
+    if (sha256.hex(compressed) != harfBuzzSha256) {
       throw const FormatException('HarfBuzz source checksum mismatch.');
     }
     final Uint8List tar = const GzipCodec(maxOutputBytes: 256 * 1024 * 1024).decode(compressed);

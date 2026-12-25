@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
+import 'package:hashlib/hashlib.dart' show sha256;
 
 import 'harfbuzz_source.dart';
 
@@ -41,7 +41,7 @@ Future<void> main(List<String> arguments) async {
   }
   final Map<String, String> hashes = {};
   for (final String name in ['textshaperlib.mjs', 'textshaperlib.wasm']) {
-    hashes[name] = sha256.convert(await File('${root.path}/assets/web/$name').readAsBytes()).toString();
+    hashes[name] = sha256.hex(await File('${root.path}/assets/web/$name').readAsBytes());
   }
   await File('${root.path}/assets/web/build.json')
       .writeAsString('${const JsonEncoder.withIndent('  ').convert({'harfbuzz': harfBuzzVersion, 'sourceSha256': harfBuzzSha256, 'emscripten': '4.0.15', 'artifacts': hashes})}\n');
