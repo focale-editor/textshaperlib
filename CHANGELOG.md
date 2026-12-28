@@ -1,5 +1,10 @@
 # 📰 TextShaperLib changelog
 
+## v0.1.4
+Released on December 28, 2026.
+
+* **FEAT**: Added OpenType font inspection through HarfBuzz. ([#3ad1633](https://github.com/focale-editor/textshaperlib/commit/3ad1633))
+
 ## v0.1.3
 Released on December 25, 2026.
 
