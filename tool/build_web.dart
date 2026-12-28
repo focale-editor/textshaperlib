@@ -31,7 +31,7 @@ Future<void> main(List<String> arguments) async {
     '-sALLOW_MEMORY_GROWTH=1',
     '-sMAXIMUM_MEMORY=268435456',
     '-sFILESYSTEM=0',
-    '-sEXPORTED_FUNCTIONS=["_malloc","_free","_textshaper_shape","_textshaper_free","_textshaper_version"]',
+    '-sEXPORTED_FUNCTIONS=["_malloc","_free","_textshaper_shape","_textshaper_inspect","_textshaper_free","_textshaper_version"]',
     '-sEXPORTED_RUNTIME_METHODS=["HEAPU8","UTF8ToString"]',
     '-o',
     '${root.path}/assets/web/textshaperlib.mjs',

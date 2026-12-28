@@ -139,6 +139,10 @@ extension type _Module(JSObject _) implements JSObject {
   @JS('_textshaper_free')
   external void releaseResult(int pointer);
 
+  /// Queries metadata for one selected face.
+  @JS('_textshaper_inspect')
+  external int inspect(int bytes, int length, int face, int operation, int glyph, int indices, int count);
+
   /// Shapes the contextual font run into an owned result.
   @JS('_textshaper_shape')
   external int shape(int bytes, int length, int face, int text, int textLength, int start, int end, double size, int features, int variations, int direction, int script, int language, int draw);
@@ -150,4 +154,34 @@ extension type _Module(JSObject _) implements JSObject {
   /// Returns the upstream version string.
   @JS('_textshaper_version')
   external int version();
+}
+
+/// Copies all lookup indexes with the font before querying WebAssembly.
+String inspect(Uint8List font, int face, int operation, int glyph, Uint16List lookups) {
+  final _Module module = _ready;
+  final int bytes = module.allocate(font.length);
+  if (bytes == 0) {
+    throw const TextShapingException('limits');
+  }
+  int indices = 0;
+  try {
+    indices = module.allocate(lookups.lengthInBytes + 2);
+    if (indices == 0) {
+      throw const TextShapingException('limits');
+    }
+    module.heap.set(font.toJS, bytes);
+    module.heap.set(Uint8List.sublistView(lookups).toJS, indices);
+    final int result = module.inspect(bytes, font.length, face, operation, glyph, indices, lookups.length);
+    if (result == 0) {
+      throw const TextShapingException('limits');
+    }
+    try {
+      return module.readString(result);
+    } finally {
+      module.releaseResult(result);
+    }
+  } finally {
+    module.release(indices);
+    module.release(bytes);
+  }
 }

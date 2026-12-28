@@ -13,6 +13,38 @@ void main() {
     font = await loadFont('curves.otf');
     fallback = await loadFont('fallback.otf');
   });
+  test('inspects nominal glyphs, metrics and face limits without shaping a paragraph', () {
+    final Map<int, int> glyphs = FontInspection.glyphMapping(font);
+    final ShapedText shaped = TextShaperLib.shape(font: font, text: 'O', fontSize: 100);
+    expect(glyphs[79], shaped.glyphs.single.id);
+    expect(FontInspection.horizontalAdvances(font)[glyphs[79]!], greaterThan(0));
+    expect(FontInspection.axes(font), isEmpty);
+    expect(FontInspection.glyphMapping(fallback), contains(0x10400));
+    expect(() => FontInspection.axes(font, faceIndex: 5), throwsA(isA<TextShapingException>()));
+    expect(() => FontInspection.glyphAlternates(font, glyph: 1, lookups: [65536]), throwsA(isA<TextShapingException>()));
+  });
+  test('a compact fvar face retains hidden flags, name IDs and signed coordinates', () {
+    // One slant axis and no named instances, without outlines or a name table.
+    final ByteData face = ByteData(64)
+      ..setUint32(0, 0x00010000)
+      ..setUint16(4, 1)
+      ..setUint32(12, 0x66766172)
+      ..setUint32(20, 28)
+      ..setUint32(24, 36)
+      ..setUint16(28, 1)
+      ..setUint16(32, 16)
+      ..setUint16(34, 2)
+      ..setUint16(36, 1)
+      ..setUint16(38, 20)
+      ..setUint16(42, 8)
+      ..setUint32(44, 0x736c6e74)
+      ..setInt32(48, -12 * 65536)
+      ..setInt32(52, -32768)
+      ..setUint16(60, 1)
+      ..setUint16(62, 257);
+    final FontAxisInfo axis = FontInspection.axes(face.buffer.asUint8List()).single;
+    expect(axis, (tag: 'slnt', minimum: -12.0, defaultValue: -0.5, maximum: 0.0, hidden: true, nameId: 257));
+  });
   test('original CFF contours, ligatures and feature overrides', () {
     final ShapedText shaped = TextShaperLib.shape(font: font, text: 'Ofi O', fontSize: 100);
     expect(TextShaperLib.version, '15.0.0');

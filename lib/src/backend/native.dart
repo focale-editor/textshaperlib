@@ -47,3 +47,18 @@ String shape(Uint8List font, String text, double size, int face, int start, int 
         freeNative(result);
       }
     });
+
+/// Copies a face once for a complete metadata query.
+String inspect(Uint8List font, int face, int operation, int glyph, Uint16List lookups) => using((arena) {
+  final Pointer<Uint8> bytes = arena<Uint8>(font.length)..asTypedList(font.length).setAll(0, font);
+  final Pointer<Uint16> indices = arena<Uint16>(lookups.length + 1)..asTypedList(lookups.length).setAll(0, lookups);
+  final Pointer<Char> result = inspectNative(bytes, font.length, face, operation, glyph, indices, lookups.length);
+  if (result == nullptr) {
+    throw const TextShapingException('limits');
+  }
+  try {
+    return result.cast<Utf8>().toDartString();
+  } finally {
+    freeNative(result);
+  }
+});

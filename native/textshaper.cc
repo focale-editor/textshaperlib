@@ -168,3 +168,75 @@ TS_EXPORT char* textshaper_shape(const char* bytes, unsigned byte_count,
   result += "]}";
   return copy_result(result);
 }
+
+// Inspect one face per call. Bulk lookups avoid copying the font per glyph.
+// Partial SFNT views containing only fvar and name are valid axis inputs.
+TS_EXPORT char* textshaper_inspect(const char* bytes, unsigned length, unsigned index,
+    unsigned operation, unsigned glyph, const uint16_t* lookups, unsigned count) {
+  if (!bytes || !length || length > maximum_font_bytes || count > 512 || (count && !lookups))
+    return nullptr;
+  owned<hb_blob_t, hb_blob_destroy> blob(hb_blob_create(bytes, length, HB_MEMORY_MODE_READONLY, nullptr, nullptr), hb_blob_destroy);
+  if (index >= hb_face_count(blob.get())) return copy_result("null");
+  owned<hb_face_t, hb_face_destroy> owner(hb_face_create(blob.get(), index), hb_face_destroy);
+  hb_face_t* face = owner.get();
+  std::string result = "[";
+  if (operation == 0) {
+    owned<hb_map_t, hb_map_destroy> mapping(hb_map_create(), hb_map_destroy);
+    owned<hb_set_t, hb_set_destroy> scalars(hb_set_create(), hb_set_destroy);
+    hb_face_collect_nominal_glyph_mapping(face, mapping.get(), scalars.get());
+    if (!hb_set_allocation_successful(scalars.get()) || !hb_map_allocation_successful(mapping.get()) ||
+        hb_set_get_population(scalars.get()) > 65536) return nullptr;
+    hb_codepoint_t scalar = HB_SET_VALUE_INVALID;
+    while (hb_set_next(scalars.get(), &scalar)) {
+      hb_codepoint_t id = hb_map_get(mapping.get(), scalar);
+      if (!id || id == HB_MAP_VALUE_INVALID) continue;
+      if (result.size() > 1) result += ',';
+      result += std::to_string(scalar) + "," + std::to_string(id);
+    }
+  } else if (operation == 1) {
+    unsigned size = hb_ot_var_get_axis_count(face);
+    if (size > 256) return nullptr;
+    std::vector<hb_ot_var_axis_info_t> axes(size);
+    if (size) hb_ot_var_get_axis_infos(face, 0, &size, axes.data());
+    for (unsigned i = 0; i < size; ++i) {
+      const auto& axis = axes[i];
+      if (i) result += ',';
+      result += "[" + std::to_string(axis.tag) + "," + std::to_string(axis.name_id) + "," + std::to_string(axis.flags) + ",";
+      number(result, axis.min_value);
+      result += ',';
+      number(result, axis.default_value);
+      result += ',';
+      number(result, axis.max_value);
+      result += ']';
+    }
+  } else if (operation == 2) {
+    const unsigned size = hb_face_get_glyph_count(face);
+    if (!size || size > 65535 || !has_table(face, HB_TAG('h','m','t','x'))) return copy_result("null");
+    owned<hb_font_t, hb_font_destroy> font(hb_font_create(face), hb_font_destroy);
+    hb_ot_font_set_funcs(font.get());
+    for (unsigned i = 0; i < size; ++i) {
+      if (i) result += ',';
+      result += std::to_string(hb_font_get_glyph_h_advance(font.get(), i));
+    }
+  } else if (operation == 3) {
+    const unsigned total = hb_ot_layout_table_get_lookup_count(face, HB_OT_TAG_GSUB);
+    for (unsigned i = 0; i < count; ++i) {
+      if (lookups[i] >= total) return copy_result("null");
+      unsigned size = 128;
+      hb_codepoint_t ids[128];
+      const unsigned available = hb_ot_layout_lookup_get_glyph_alternates(face, lookups[i], glyph, 0, &size, ids);
+      if (available > 128) return nullptr;
+      if (i) result += ',';
+      result += '[';
+      for (unsigned j = 0; j < size; ++j) {
+        if (j) result += ',';
+        result += std::to_string(ids[j]);
+      }
+      result += ']';
+    }
+  } else {
+    return copy_result("null");
+  }
+  result += ']';
+  return result.size() <= maximum_output ? copy_result(result) : nullptr;
+}

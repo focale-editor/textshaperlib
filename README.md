@@ -16,6 +16,7 @@ selection, positioning and outlines on native and browser targets.
 * OpenType feature overrides, including ligatures and kerning.
 * Variable-font axes and face selection within font collections.
 * Glyph advances, offsets, font metrics and original SVG contours.
+* Unicode coverage, horizontal advances, variable axes and GSUB alternatives.
 * Source-built native code assets and a bundled WebAssembly engine.
 
 The package has no widgets, document model, font fallback resolver or rasterizer.
@@ -97,6 +98,32 @@ advance the pen by `xAdvance`/`yAdvance`. Keep the shaped result for subsequent
 paints while the text, font instance and shaping options remain unchanged.
 
 A complete command-line example is included in [example/main.dart](example/main.dart).
+
+## Inspecting a font
+
+Use `FontInspection` after the same engine initialization. Each call accepts a
+`Uint8List` and an optional zero-based `faceIndex` for font collections.
+
+```dart
+final glyphs = FontInspection.glyphMapping(font);
+final advances = FontInspection.horizontalAdvances(font);
+final axes = FontInspection.axes(font);
+final glyph = glyphs[0x41];
+if (glyph != null) {
+  print(advances[glyph]);
+}
+```
+
+Advances are design units at the default instance. Axis records include hidden
+axes and retain their localized name IDs. A compact SFNT with an intact
+`fvar` table is sufficient for axis queries. Use `glyphAlternates` with a
+nominal glyph ID and a list of GSUB lookup indices to obtain one ordered list
+per lookup. The caller selects applicable features, scripts and languages.
+Nominal coverage excludes contextual substitutions and glyph zero.
+
+Queries accept up to 65,536 nominal mappings, 256 axes or 512 lookup indices
+with up to 128 alternatives each. Out-of-range requests throw
+`TextShapingException`. HarfBuzz can treat malformed tables as absent.
 
 ## Contextual ranges
 

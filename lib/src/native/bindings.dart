@@ -28,3 +28,7 @@ external void freeNative(Pointer<Char> value);
 /// Reports the compiled HarfBuzz version.
 @Native<Pointer<Char> Function()>(symbol: 'textshaper_version')
 external Pointer<Char> versionNative();
+
+/// Returns one owned JSON result for a bounded face inspection.
+@Native<Pointer<Char> Function(Pointer<Uint8>, Uint32, Uint32, Uint32, Uint32, Pointer<Uint16>, Uint32)>(symbol: 'textshaper_inspect')
+external Pointer<Char> inspectNative(Pointer<Uint8> font, int length, int face, int operation, int glyph, Pointer<Uint16> lookups, int count);
